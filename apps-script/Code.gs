@@ -17,7 +17,7 @@
  */
 
 const TAB = 'Réservations';
-const HEAD = ['Reçue le', 'Statut', 'Voiture', 'ID voiture', 'Du', 'Au', 'Jours', 'Total (DH)', 'Nom', 'Téléphone', 'WhatsApp', 'Langue', 'Notes'];
+const HEAD = ['Reçue le', 'Statut', 'Voiture', 'ID voiture', 'Du', 'Au', 'Jours', 'Total (DH)', 'Nom', 'Téléphone', 'WhatsApp', 'Langue', 'Notes', 'Canal'];
 const STATUS = ['En attente', 'Confirmée', 'Refusée', 'Annulée'];
 const TZ = 'Africa/Casablanca';
 const NOTIFY_EMAIL = ''; // Votre e-mail pour être prévenu à chaque nouvelle demande. Vide : pas d'e-mail.
@@ -38,7 +38,7 @@ function sheet_() {
 
 const json_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 // Empêche une valeur saisie par un visiteur d'être lue comme une formule.
-const safe_ = v => { v = String(v == null ? '' : v).slice(0, 120); return /^[=+\-@]/.test(v) ? "'" + v : v; };
+const safe_ = (v, n = 120) => { v = String(v == null ? '' : v).slice(0, n); return /^[=+\-@]/.test(v) ? "'" + v : v; };
 const isDate_ = v => /^\d{4}-\d{2}-\d{2}$/.test(v);
 const day_ = v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v);
 
@@ -56,7 +56,7 @@ function doPost(e) {
   try {
     sheet_().appendRow([
       new Date(), 'En attente', safe_(d.carName), Number(d.car) || '', d.from, d.to, Number(d.days) || '',
-      d.total === '' ? '' : Number(d.total) || '', safe_(name), "'" + tel, 'https://wa.me/' + intl, safe_(d.lang), ''
+      d.total === '' ? '' : Number(d.total) || '', safe_(name), "'" + tel, 'https://wa.me/' + intl, safe_(d.lang), safe_(d.note, 300), d.via === 'wa' ? 'WhatsApp' : 'Formulaire'
     ]);
   } finally {
     lock.releaseLock();
@@ -64,7 +64,7 @@ function doPost(e) {
   if (NOTIFY_EMAIL) {
     MailApp.sendEmail(NOTIFY_EMAIL, 'CARSW6 : nouvelle demande, ' + String(d.carName).slice(0, 60),
       name.slice(0, 80) + ', ' + tel + '\n' + String(d.carName).slice(0, 60) + ', du ' + d.from + ' au ' + d.to + '\n' +
-      'WhatsApp : https://wa.me/' + intl + '\n\n' + SpreadsheetApp.getActive().getUrl());
+      (d.note ? 'Note : ' + String(d.note).slice(0, 300) + '\n' : '') + 'WhatsApp : https://wa.me/' + intl + '\n\n' + SpreadsheetApp.getActive().getUrl());
   }
   return json_({ ok: true });
 }

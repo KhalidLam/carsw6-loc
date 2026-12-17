@@ -16,7 +16,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.price,.kpis b{font-stretch:118%;letter-spacing:-.0
 [dir=rtl] *{letter-spacing:0!important}[dir=rtl] h1{line-height:1.3}[dir=rtl] h2{line-height:1.35}
 .band{padding:clamp(36px,5vw,72px) max(16px,calc(50vw - 610px))}.mut{color:var(--mut)}.sm{font-size:14px}
 button,input,select{font:inherit;color:inherit;min-height:48px;border-radius:8px}
-input,select{width:100%;border:1px solid #b9bdc4;background:#fff;padding:8px 12px}
+textarea{font:inherit;color:inherit;border-radius:8px;resize:vertical;min-height:72px;margin-top:6px;font-size:16px;font-weight:400}
+input,select,textarea{width:100%;border:1px solid #b9bdc4;background:#fff;padding:8px 12px}
 label{display:block;font-size:14px;font-weight:600}label>input,label>select{margin-top:6px;font-size:16px;font-weight:400}
 button{border:1px solid #b9bdc4;background:#fff;padding:8px 18px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}button:hover{background:var(--soft)}button:disabled{opacity:.6;cursor:wait}
 .go,.pri{background:var(--ink);border-color:var(--ink);color:#fff}.go:hover,.pri:hover{background:#34373d}
@@ -137,7 +138,7 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 dialog form,.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}@media(max-width:460px){.g2,dialog form{grid-template-columns:1fr}}
 .note{background:#fff6e0;border:1px solid #f0d58a;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
 .sumbox{border-radius:10px;padding:12px 14px;background:var(--soft)}.sumbox b{font-size:18px}
-#bf .wa{min-height:52px;font-size:17px}
+#bf .wa,#bf .go{min-height:52px;font-size:17px}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:480px;background:#0e0f12;color:#fff;border:1px solid #fff5;padding:14px 18px;border-radius:12px;z-index:9}
 </style>
 <dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" hidden></div>
@@ -212,15 +213,15 @@ free_n:(n,a,b)=>`${n} ${s(n,'voiture')} ${s(n,'libre')} du ${a} au ${b}`,none_fr
 tag_free:'Libre à vos dates',tag_booked:'Déjà louée',free_from:d=>`Libre à partir du ${d}`,book:'Réserver',book_from:d=>`Réserver à partir du ${d}`,per_day:' / jour',for_days:(p,n)=>`<b>${p}</b> pour ${n}`,
 deposit:'Caution',min_days:n=>`minimum ${n} jours`,price_req:'Prix sur demande',to_confirm:'à confirmer',
 moved:(a,b,m)=>`Vos dates (${a} au ${b}) ne sont pas possibles pour cette voiture${m}. Voici les premières dates libres, vous pouvez les changer.`,min_note:n=>` (minimum ${n} jours)`,
-name:'Nom complet',phone:'Téléphone',send_wa:'Réserver sur WhatsApp',send:'Envoyer la demande',sending:'Envoi…',
-foot_wa:'L’agence vous répond sur WhatsApp pour confirmer. Aucun paiement en ligne.',foot_sheet:'L’agence vous appelle pour confirmer. Aucun paiement en ligne.',
+name:'Nom complet',note:'Note (facultatif)',note_ph:'Ex. : siège bébé, heure d’arrivée, livraison à l’aéroport…',phone:'Téléphone',send_wa:'Réserver sur WhatsApp',send:'Envoyer la demande',sending:'Envoi…',
+foot_wa:'L’agence vous répond sur WhatsApp pour confirmer. Aucun paiement en ligne.',foot_sheet:'L’agence vous rappelle ou vous répond sur WhatsApp pour confirmer. Aucun paiement en ligne.',fail_h:'Envoi impossible pour le moment',fail_p:'Votre demande n’a pas pu être envoyée. Envoyez-la sur WhatsApp : le message est déjà rédigé.',
 cancel:'Annulation gratuite jusqu’à 48 h avant le départ.',privacy:'Votre nom et votre numéro servent uniquement à traiter cette réservation.',
 s_free:'Libre',total:'total',disc:p=>`(remise ${p} % incluse)`,e_name:'Indiquez votre nom.',e_tel:'Indiquez un numéro de téléphone valide, par exemple 06 12 34 56 78.',
 e_min:n=>`Durée minimum pour cette voiture : ${n} jours.`,e_booked:d=>`Déjà louée à ces dates. Libre à partir du ${d}.`,
 done_h:'Demande prête',done_p:'WhatsApp s’est ouvert avec votre message. <b>Appuyez sur Envoyer dans WhatsApp</b> : l’agence vous confirme la réservation.',reopen:'Rouvrir WhatsApp',
 sent_h:'Demande envoyée',sent_p:(n,t)=>`Merci ${n}. L’agence vous contacte au <b dir="ltr">${t}</b> pour confirmer la réservation.`,wa_also:'Écrire aussi sur WhatsApp',close:'Fermer',
 wa_q:'Bonjour CARSW6, j’ai une question sur la location d’une voiture.',
-wa_msg:o=>`Bonjour CARSW6, je souhaite réserver :\n- Voiture : ${o.car}\n- Du ${o.a} au ${o.b} (${o.n})${o.tot?`\n- Total : ${o.tot}`:''}\n- Nom : ${o.name}\n- Téléphone : ${o.tel}`,
+wa_msg:o=>`Bonjour CARSW6, je souhaite réserver :\n- Voiture : ${o.car}\n- Du ${o.a} au ${o.b} (${o.n})${o.tot?`\n- Total : ${o.tot}`:''}\n- Nom : ${o.name}\n- Téléphone : ${o.tel}${o.note?`\n- Note : ${o.note}`:''}`,
 rev_h:'Avis clients',rev_n:n=>`${n} avis`,rev_btn:'Laisser un avis sur Google',rev_sample:'Avis d’exemple',prev:'Photo précédente',next:'Photo suivante',
 map_h:'Nous trouver',addr_l:'Adresse',addr_tbd:'Adresse à confirmer, Casablanca',hours_l:'Horaires',hours:'Tous les jours, de 9 h à 20 h',dir:'Itinéraire Google Maps',map_t:'Carte : agence CARSW6',
 cond_h:'Conditions de location',cond_note:'Prix et conditions indicatifs, à confirmer par l’agence.',city:'Casablanca, Maroc',
@@ -234,15 +235,15 @@ free_n:(n,a,b)=>`${n} ${s(n,'car')} available from ${a} to ${b}`,none_free:'No c
 tag_free:'Available',tag_booked:'Booked',free_from:d=>`Available from ${d}`,book:'Book',book_from:d=>`Book from ${d}`,per_day:' / day',for_days:(p,n)=>`<b>${p}</b> for ${n}`,
 deposit:'Deposit',min_days:n=>`minimum ${n} days`,price_req:'Price on request',to_confirm:'to be confirmed',
 moved:(a,b,m)=>`Your dates (${a} to ${b}) aren’t possible for this car${m}. Here are the first available dates; you can change them.`,min_note:n=>` (minimum ${n} days)`,
-name:'Full name',phone:'Phone',send_wa:'Book on WhatsApp',send:'Send request',sending:'Sending…',
-foot_wa:'The agency replies on WhatsApp to confirm. No online payment.',foot_sheet:'The agency calls you to confirm. No online payment.',
+name:'Full name',note:'Note (optional)',note_ph:'E.g. baby seat, arrival time, airport delivery…',phone:'Phone',send_wa:'Book on WhatsApp',send:'Send request',sending:'Sending…',
+foot_wa:'The agency replies on WhatsApp to confirm. No online payment.',foot_sheet:'The agency calls you back or replies on WhatsApp to confirm. No online payment.',fail_h:'Couldn’t send right now',fail_p:'Your request couldn’t be sent. Send it on WhatsApp instead: the message is already written.',
 cancel:'Free cancellation up to 48 hours before pick-up.',privacy:'Your name and number are only used to handle this booking.',
 s_free:'Available',total:'total',disc:p=>`(${p}% discount included)`,e_name:'Enter your name.',e_tel:'Enter a valid phone number, for example +212 6 12 34 56 78.',
 e_min:n=>`Minimum rental for this car: ${n} days.`,e_booked:d=>`Already booked on these dates. Available from ${d}.`,
 done_h:'Request ready',done_p:'WhatsApp opened with your message. <b>Tap Send in WhatsApp</b> and the agency will confirm your booking.',reopen:'Open WhatsApp again',
 sent_h:'Request sent',sent_p:(n,t)=>`Thank you ${n}. The agency will contact you at <b dir="ltr">${t}</b> to confirm the booking.`,wa_also:'Also message us on WhatsApp',close:'Close',
 wa_q:'Hello CARSW6, I have a question about renting a car.',
-wa_msg:o=>`Hello CARSW6, I would like to book:\n- Car: ${o.car}\n- From ${o.a} to ${o.b} (${o.n})${o.tot?`\n- Total: ${o.tot}`:''}\n- Name: ${o.name}\n- Phone: ${o.tel}`,
+wa_msg:o=>`Hello CARSW6, I would like to book:\n- Car: ${o.car}\n- From ${o.a} to ${o.b} (${o.n})${o.tot?`\n- Total: ${o.tot}`:''}\n- Name: ${o.name}\n- Phone: ${o.tel}${o.note?`\n- Note: ${o.note}`:''}`,
 rev_h:'Customer reviews',rev_n:n=>`${n} ${s(n,'review')}`,rev_btn:'Leave a review on Google',rev_sample:'Sample reviews',prev:'Previous photo',next:'Next photo',
 map_h:'Find us',addr_l:'Address',addr_tbd:'Address to be confirmed, Casablanca',hours_l:'Opening hours',hours:'Every day, 9 am to 8 pm',dir:'Directions in Google Maps',map_t:'Map: CARSW6 agency',
 cond_h:'Rental conditions',cond_note:'Prices and conditions are indicative and confirmed by the agency.',city:'Casablanca, Morocco',
@@ -256,15 +257,15 @@ free_n:(n,a,b)=>`السيارات المتاحة من ${a} إلى ${b}: ${n}`,no
 tag_free:'متاحة',tag_booked:'محجوزة',free_from:d=>`متاحة ابتداءً من ${d}`,book:'احجز',book_from:d=>`احجز ابتداءً من ${d}`,per_day:' / اليوم',for_days:(p,n)=>`<b>${p}</b> لمدة ${n}`,
 deposit:'الضمان',min_days:n=>`الحد الأدنى ${n} أيام`,price_req:'السعر عند الطلب',to_confirm:'يُحدَّد لاحقاً',
 moved:(a,b,m)=>`التواريخ التي اخترتها (${a} إلى ${b}) غير ممكنة لهذه السيارة${m}. هذه أقرب تواريخ متاحة، ويمكنك تغييرها.`,min_note:n=>` (الحد الأدنى ${n} أيام)`,
-name:'الاسم الكامل',phone:'رقم الهاتف',send_wa:'احجز عبر واتساب',send:'أرسل الطلب',sending:'جارٍ الإرسال…',
-foot_wa:'ستردّ عليك الوكالة عبر واتساب للتأكيد. لا يوجد دفع عبر الإنترنت.',foot_sheet:'ستتصل بك الوكالة للتأكيد. لا يوجد دفع عبر الإنترنت.',
+name:'الاسم الكامل',note:'ملاحظة (اختياري)',note_ph:'مثلاً: مقعد للأطفال، وقت الوصول، التسليم في المطار…',phone:'رقم الهاتف',send_wa:'احجز عبر واتساب',send:'أرسل الطلب',sending:'جارٍ الإرسال…',
+foot_wa:'ستردّ عليك الوكالة عبر واتساب للتأكيد. لا يوجد دفع عبر الإنترنت.',foot_sheet:'ستتصل بك الوكالة أو تردّ عليك عبر واتساب للتأكيد. لا يوجد دفع عبر الإنترنت.',fail_h:'تعذّر الإرسال حالياً',fail_p:'لم نتمكن من إرسال طلبك. أرسله عبر واتساب، الرسالة جاهزة.',
 cancel:'إلغاء مجاني حتى 48 ساعة قبل موعد الاستلام.',privacy:'يُستخدم اسمك ورقمك فقط لمعالجة هذا الحجز.',
 s_free:'متاحة',total:'المجموع',disc:p=>`(خصم ${p}% مشمول)`,e_name:'أدخل اسمك.',e_tel:'أدخل رقم هاتف صحيحاً، مثلاً 06 12 34 56 78.',
 e_min:n=>`أقل مدة كراء لهذه السيارة: ${n} أيام.`,e_booked:d=>`محجوزة في هذه التواريخ. متاحة ابتداءً من ${d}.`,
 done_h:'طلبك جاهز',done_p:'تم فتح واتساب مع رسالتك. <b>اضغط على إرسال في واتساب</b> وستؤكد لك الوكالة الحجز.',reopen:'افتح واتساب من جديد',
 sent_h:'تم إرسال طلبك',sent_p:(n,t)=>`شكراً ${n}. ستتصل بك الوكالة على الرقم <b dir="ltr">${t}</b> لتأكيد الحجز.`,wa_also:'راسلنا أيضاً عبر واتساب',close:'إغلاق',
 wa_q:'مرحباً CARSW6، لدي سؤال حول كراء سيارة.',
-wa_msg:o=>`مرحباً CARSW6، أريد حجز:\n- السيارة: ${o.car}\n- من ${o.a} إلى ${o.b} (${o.n})${o.tot?`\n- المجموع: ${o.tot}`:''}\n- الاسم: ${o.name}\n- الهاتف: ${o.tel}`,
+wa_msg:o=>`مرحباً CARSW6، أريد حجز:\n- السيارة: ${o.car}\n- من ${o.a} إلى ${o.b} (${o.n})${o.tot?`\n- المجموع: ${o.tot}`:''}\n- الاسم: ${o.name}\n- الهاتف: ${o.tel}${o.note?`\n- ملاحظة: ${o.note}`:''}`,
 rev_h:'آراء الزبناء',rev_n:n=>`${n} آراء`,rev_btn:'اترك رأيك على Google',rev_sample:'آراء تجريبية',prev:'الصورة السابقة',next:'الصورة التالية',
 map_h:'موقعنا',addr_l:'العنوان',addr_tbd:'العنوان سيُحدَّد لاحقاً، الدار البيضاء',hours_l:'أوقات العمل',hours:'كل يوم، من 9 صباحاً إلى 8 مساءً',dir:'الاتجاهات في خرائط Google',map_t:'خريطة: وكالة CARSW6',
 cond_h:'شروط الكراء',cond_note:'الأسعار والشروط تقريبية وتؤكدها الوكالة.',city:'الدار البيضاء، المغرب',
@@ -365,24 +366,26 @@ ${moved?`<p class="note">${t('moved',fd(a0),fd(b0),c.min>days(a0,b0)?t('min_note
 <form id="bf" novalidate><label>${t('from')}<input type="date" id="ba" min="${today}" value="${a}"></label><label>${t('to')}<input type="date" id="bb" min="${plus(today,1)}" value="${b}"></label>
 <div class="full sumbox" id="bs" role="status"></div>
 <label>${t('name')}<input id="bn" autocomplete="name"></label><label>${t('phone')}<input id="bt" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" dir="ltr"></label>
+<label class="full">${t('note')}<textarea id="bx" rows="2" maxlength="300" placeholder="${t('note_ph')}"></textarea></label>
 <input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;min-height:0">
 <p class="err full" id="be" role="alert"></p>
-<button class="wa full" id="bo">${CFG.sheet?t('send'):WAICON+t('send_wa')}</button>
+${CFG.sheet?`<button class="go" id="bo" data-via="sheet">${t('send')}</button><button class="wa" id="bw" data-via="wa">${WAICON}${t('send_wa')}</button>`:`<button class="wa full" id="bw" data-via="wa">${WAICON}${t('send_wa')}</button>`}
 <p class="sm full"><b>✓ ${t('cancel')}</b></p><p class="sm mut full">${CFG.sheet?t('foot_sheet'):t('foot_wa')} ${t('privacy')}</p></form>`;
 const chk=()=>{const a=$('ba').value,b=$('bb').value;if(!a||!b||b<=a)return t('e_order');if(a<today)return t('e_past');if(days(a,b)<(+c.min||1))return t('e_min',c.min);if(clash(id,a,b))return t('e_booked',fd(free(id,a,days(a,b))));return''};
 const up=()=>{const m=chk(),a=$('ba').value,b=$('bb').value,n=days(a,b);$('bs').innerHTML=m?`<span class="non"><b>${m}</b></span>`:`<span class="yes"><b>${t('s_free')}</b></span> · ${nj(n)}${none(c.price)?` · ${t('to_confirm')}`:` · ${t('total')} <b>${dh(cost(c,a,b).tot)}</b>${off(n)?` ${t('disc',off(n))}`:''}`}`;return m};
 $('bf').oninput=()=>{up();$('be').textContent=''};up();
-$('bf').onsubmit=async e=>{e.preventDefault();const m=up(),nm=$('bn').value.trim().slice(0,80),tl=$('bt').value.trim();
+$('bf').onsubmit=async e=>{e.preventDefault();const via=e.submitter?.dataset.via||(CFG.sheet?'sheet':'wa'),m=up(),nm=$('bn').value.trim().slice(0,80),tl=$('bt').value.trim(),note=$('bx').value.trim().slice(0,300);
 const err=m||(!nm?t('e_name'):!telOk(tl)?t('e_tel'):'');
 if(err){$('be').textContent=err;(m?$('ba'):!nm?$('bn'):$('bt')).focus();return}
 const k={id:Date.now(),car:id,from:$('ba').value,to:$('bb').value,name:nm,tel:tl,st:'En attente'},tot=none(c.price)?'':dh(cost(c,k.from,k.to).tot);
-const url=wa(t('wa_msg',{car:c.name,a:fd(k.from),b:fd(k.to),n:nj(days(k.from,k.to)),tot,name:nm,tel:tl}));
+const url=wa(t('wa_msg',{car:c.name,a:fd(k.from),b:fd(k.to),n:nj(days(k.from,k.to)),tot,name:nm,tel:tl,note}));
 const done=(h,p,btn)=>{$('dlg').innerHTML=`<div class="dh"><div><h2 id="dt" tabindex="-1" autofocus>${h}</h2><p class="mut">${esc(c.name)}, ${t('sum',fd(k.from),fd(k.to),nj(days(k.from,k.to)))}</p></div><button class="x" data-close aria-label="${t('close')}">×</button></div><p style="margin-bottom:18px">${p}</p><div class="act"><a class="wa" href="${url}" target="_blank" rel="noopener">${WAICON}${btn}</a><button data-close>${t('close')}</button></div>`;$('dlg').scrollTop=0;$('dt').focus()};
-if(CFG.sheet){$('bo').disabled=true;$('bo').textContent=t('sending');
-try{const r=await fetch(CFG.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({car:c.id,carName:c.name,from:k.from,to:k.to,days:days(k.from,k.to),total:none(c.price)?'':cost(c,k.from,k.to).tot,name:nm,tel:tl,lang:LG,hp:$('hp').value})});const j=await r.json();if(!j.ok)throw 0}
-catch{$('bo').disabled=false;$('bo').innerHTML=WAICON+t('send_wa');window.open(url,'_blank','noopener');S.books.unshift(k);save();all();return done(t('done_h'),t('done_p'),t('reopen'))}
-S.books.unshift(k);save();all();return done(t('sent_h'),t('sent_p',esc(nm),esc(tl)),t('wa_also'))}
-S.books.unshift(k);save();all();window.open(url,'_blank','noopener');done(t('done_h'),t('done_p'),t('reopen'))};
+const post=()=>fetch(CFG.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({car:c.id,carName:c.name,from:k.from,to:k.to,days:days(k.from,k.to),total:none(c.price)?'':cost(c,k.from,k.to).tot,name:nm,tel:tl,note,lang:LG,via,hp:$('hp').value})}).then(r=>r.json());
+// WhatsApp : s'ouvre tout de suite (pendant le clic, sinon le navigateur le bloque). La demande part aussi dans la feuille.
+if(via=='wa'){window.open(url,'_blank','noopener');S.books.unshift(k);save();all();if(CFG.sheet)post().catch(()=>{});return done(t('done_h'),t('done_p'),t('reopen'))}
+$('bo').disabled=$('bw').disabled=true;$('bo').textContent=t('sending');
+try{const j=await post();if(!j.ok)throw 0}catch{return done(t('fail_h'),t('fail_p'),t('send_wa'))}
+S.books.unshift(k);save();all();done(t('sent_h'),t('sent_p',esc(nm),esc(tl)),t('wa_also'))};
 $('dlg').showModal()}
 
 // ---------- Disponibilités partagées : lit les réservations « Confirmée » de la feuille Google ----------
