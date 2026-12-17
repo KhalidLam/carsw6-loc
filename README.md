@@ -26,6 +26,7 @@ Open http://localhost:8000. Use a server: the hero video is loaded with `fetch`,
   - `admin`: turns the demo agency page at `/#admin` on or off
 - Texts in the three languages: `const T`
 - Reviews: `const REVIEWS` (currently samples)
+- Extra photos per car: put the files in `cars/` and list them in `const GALLERY` under the car id. Cars with two or more photos swipe automatically every 4 seconds; visitors can also swipe them by hand.
 - WhatsApp number: `const WA`
 - Cars, prices, deposits: `const seed`. Raise the version `v` and its migration check when you change them, because visitors keep a saved copy.
 - Long-rental discount: `const off`

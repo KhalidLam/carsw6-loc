@@ -66,7 +66,11 @@ button{border:1px solid #b9bdc4;background:#fff;padding:8px 18px;font-weight:600
 .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:36px 24px}
 .car{display:flex;flex-direction:column;gap:6px}
 .pic{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;background:linear-gradient(#f6f7f8 0 62%,#e3e5e8 62%,#eff0f2)}
-.pic svg{width:88%;margin-top:6%}.pic img{width:100%;height:100%;object-fit:cover}.pic img.cut{object-fit:contain;padding:0 2% 2%}
+.pic svg{width:88%;margin-top:6%}
+.pic[data-gal]{display:block}.slides{display:flex;width:100%;height:100%;direction:ltr;transition:transform .5s cubic-bezier(.3,.7,.2,1);touch-action:pan-y;user-select:none}.slide{flex:0 0 100%;height:100%}
+.pic .nav{position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:1px solid #0e0f1222;background:#fffffff0;box-shadow:0 4px 14px -6px #0006;display:grid;place-items:center;opacity:0;transition:opacity .2s}.pic .prev{left:10px}.pic .next{right:10px}
+.pic .nav svg{width:10px;height:16px;fill:none;stroke:#0e0f12;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.pic:hover .nav,.pic .nav:focus-visible{opacity:1}@media(hover:none){.pic .nav{opacity:.92}}
+.dots{position:absolute;bottom:10px;left:0;right:0;direction:ltr;display:flex;justify-content:center;gap:6px;pointer-events:none}.dots i{width:6px;height:6px;border-radius:3px;background:#0e0f1238;transition:width .3s,background .3s}.dots i.on{width:18px;background:#0e0f12}.pic img{width:100%;height:100%;object-fit:cover}.pic img.cut{object-fit:contain;padding:0 2% 2%}
 .tag{position:absolute;top:10px;inset-inline-start:10px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}.tag.yes{background:var(--okbg)}.tag.non{background:var(--nobg)}
 .off .pic img,.off .pic svg{opacity:.45;filter:grayscale(1)}
 .car h3{margin-top:8px}.price{font-size:22px;font-weight:700;white-space:nowrap}.price small{font-size:14px;font-weight:400;font-stretch:100%;color:var(--mut)}
@@ -168,7 +172,10 @@ return `<defs><linearGradient id="${k}b" x1="0" y1="0" x2="0" y2="1"><stop stop-
 <path d="M${m.p[0]+6} 90Q${m.p[0]+10} 130 ${m.p[0]+2} ${m.s?142:162}M${m.w[0]+62} 92Q${m.w[0]+54} 130 ${m.w[0]+66} ${m.s?142:162}" stroke="#0006" stroke-width="2" fill="none"/><path d="M${m.p[0]-34} 106h24M${m.p[1]-30} 104h24" stroke="#0007" stroke-width="5" stroke-linecap="round"/><path d="M${m.w[0]+66} 84q2-15 18-14 10 2 9 14z" fill="${c}" stroke="#0007" stroke-width="2"/>${m.w.map(wh).join('')}`}
 const none=v=>v==null||v==='',ask=v=>none(v)?t('to_confirm'):dh(v),spec=c=>[c.year,c.gear&&tr('gear',c.gear),c.fuel&&tr('fuel',c.fuel),c.seats&&t('seats',c.seats)].filter(Boolean).map(esc).join(LG=='ar'?'، ':', ');
 const rate=c=>none(c.price)?`<span class="mut">${t('price_req')}</span>`:`<span class="price">${dh(c.price)}<small>${t('per_day')}</small></span>`;
-const pic=(c,tag='')=>`<div class="pic">${c.photo?`<img ${c.photo.startsWith('cars/')?'class="cut" ':''}src="${esc(c.photo)}" alt="${esc(c.name)}" loading="lazy">`:`<svg viewBox="0 -4 640 220" role="img" aria-label="Illustration ${esc(c.type)}">${drawCar(c.type,c.col||'#c9cedd')}</svg>`}${tag}</div>`;
+const im=(src,alt)=>`<img ${src.startsWith('cars/')?'class="cut" ':''}src="${esc(src)}" alt="${esc(alt)}" loading="lazy" draggable="false">`;
+const shots=c=>[c.photo,...(GALLERY[c.id]||[])].filter(Boolean);
+const pic=(c,tag='')=>{const P=shots(c);if(P.length>1)return`<div class="pic" data-gal><div class="slides">${P.map((x,i)=>`<div class="slide">${im(x,i?`${c.name} (${i+1}/${P.length})`:c.name)}</div>`).join('')}</div><div class="dots" aria-hidden="true">${P.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div><button type="button" class="nav prev" data-step="-1" aria-label="${t('prev')}"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg></button><button type="button" class="nav next" data-step="1" aria-label="${t('next')}"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></button>${tag}</div>`;
+return`<div class="pic">${c.photo?im(c.photo,c.name):`<svg viewBox="0 -4 640 220" role="img" aria-label="Illustration ${esc(c.type)}">${drawCar(c.type,c.col||'#c9cedd')}</svg>`}${tag}</div>`};
 const mk=(id,name,type,year,gear,fuel,seats,price,dep,min,col,bg)=>({id,name,type,year,gear,fuel,seats,price,dep,min,col,bg,on:true});
 const seed=()=>({v:4,cars:[{id:101,name:"Renault Clio 5",type:"Citadine",photo:"cars/renault-clio-5.webp",year:2025,gear:"Manuelle",fuel:"Diesel",seats:5,price:350,dep:5000,min:2,on:true},
 {id:102,name:"Volkswagen T-Roc",type:"SUV",photo:"cars/volkswagen-t-roc.webp",year:2025,gear:"Automatique",fuel:"Diesel",seats:5,price:700,dep:10000,min:2,on:true},
@@ -214,7 +221,7 @@ done_h:'Demande prête',done_p:'WhatsApp s’est ouvert avec votre message. <b>A
 sent_h:'Demande envoyée',sent_p:(n,t)=>`Merci ${n}. L’agence vous contacte au <b dir="ltr">${t}</b> pour confirmer la réservation.`,wa_also:'Écrire aussi sur WhatsApp',close:'Fermer',
 wa_q:'Bonjour CARSW6, j’ai une question sur la location d’une voiture.',
 wa_msg:o=>`Bonjour CARSW6, je souhaite réserver :\n- Voiture : ${o.car}\n- Du ${o.a} au ${o.b} (${o.n})${o.tot?`\n- Total : ${o.tot}`:''}\n- Nom : ${o.name}\n- Téléphone : ${o.tel}`,
-rev_h:'Avis clients',rev_n:n=>`${n} avis`,rev_btn:'Laisser un avis sur Google',rev_sample:'Avis d’exemple',
+rev_h:'Avis clients',rev_n:n=>`${n} avis`,rev_btn:'Laisser un avis sur Google',rev_sample:'Avis d’exemple',prev:'Photo précédente',next:'Photo suivante',
 map_h:'Nous trouver',addr_l:'Adresse',addr_tbd:'Adresse à confirmer, Casablanca',hours_l:'Horaires',hours:'Tous les jours, de 9 h à 20 h',dir:'Itinéraire Google Maps',map_t:'Carte : agence CARSW6',
 cond_h:'Conditions de location',cond_note:'Prix et conditions indicatifs, à confirmer par l’agence.',city:'Casablanca, Maroc',
 cond:[['Conducteur','23 ans minimum et permis depuis 2 ans. Pour les modèles AMG, RS3, Macan, Q8 et Range Rover Sport : 25 ans et permis depuis 3 ans.'],['Papiers','CIN ou passeport, et permis de conduire original.'],['Caution','Déposée au départ, rendue au retour si la voiture est dans le même état. Le montant est indiqué sur chaque voiture.'],['Annulation','Gratuite jusqu’à 48 h avant le départ. Au-delà, contactez l’agence.'],['Kilométrage et carburant','250 km par jour inclus. Le carburant se rend au même niveau qu’au départ.'],['Assurance','Incluse, avec une franchise à la charge du client en cas d’accident responsable.'],['Longue durée','10 % de remise à partir de 7 jours, 20 % à partir de 30 jours. Déjà compris dans le total affiché.']]},
@@ -236,7 +243,7 @@ done_h:'Request ready',done_p:'WhatsApp opened with your message. <b>Tap Send in
 sent_h:'Request sent',sent_p:(n,t)=>`Thank you ${n}. The agency will contact you at <b dir="ltr">${t}</b> to confirm the booking.`,wa_also:'Also message us on WhatsApp',close:'Close',
 wa_q:'Hello CARSW6, I have a question about renting a car.',
 wa_msg:o=>`Hello CARSW6, I would like to book:\n- Car: ${o.car}\n- From ${o.a} to ${o.b} (${o.n})${o.tot?`\n- Total: ${o.tot}`:''}\n- Name: ${o.name}\n- Phone: ${o.tel}`,
-rev_h:'Customer reviews',rev_n:n=>`${n} ${s(n,'review')}`,rev_btn:'Leave a review on Google',rev_sample:'Sample reviews',
+rev_h:'Customer reviews',rev_n:n=>`${n} ${s(n,'review')}`,rev_btn:'Leave a review on Google',rev_sample:'Sample reviews',prev:'Previous photo',next:'Next photo',
 map_h:'Find us',addr_l:'Address',addr_tbd:'Address to be confirmed, Casablanca',hours_l:'Opening hours',hours:'Every day, 9 am to 8 pm',dir:'Directions in Google Maps',map_t:'Map: CARSW6 agency',
 cond_h:'Rental conditions',cond_note:'Prices and conditions are indicative and confirmed by the agency.',city:'Casablanca, Morocco',
 cond:[['Driver','At least 23 years old with a licence held for 2 years. For AMG, RS3, Macan, Q8 and Range Rover Sport: 25 years old and a licence held for 3 years.'],['Documents','ID card or passport, and your original driving licence.'],['Deposit','Paid at pick-up and returned if the car comes back in the same condition. The amount is shown on each car.'],['Cancellation','Free up to 48 hours before pick-up. After that, contact the agency.'],['Mileage and fuel','250 km per day included. Return the car with the same fuel level.'],['Insurance','Included, with an excess paid by the customer for an at-fault accident.'],['Long rentals','10% off from 7 days, 20% off from 30 days. Already included in the total shown.']]},
@@ -258,11 +265,41 @@ done_h:'طلبك جاهز',done_p:'تم فتح واتساب مع رسالتك. <
 sent_h:'تم إرسال طلبك',sent_p:(n,t)=>`شكراً ${n}. ستتصل بك الوكالة على الرقم <b dir="ltr">${t}</b> لتأكيد الحجز.`,wa_also:'راسلنا أيضاً عبر واتساب',close:'إغلاق',
 wa_q:'مرحباً CARSW6، لدي سؤال حول كراء سيارة.',
 wa_msg:o=>`مرحباً CARSW6، أريد حجز:\n- السيارة: ${o.car}\n- من ${o.a} إلى ${o.b} (${o.n})${o.tot?`\n- المجموع: ${o.tot}`:''}\n- الاسم: ${o.name}\n- الهاتف: ${o.tel}`,
-rev_h:'آراء الزبناء',rev_n:n=>`${n} آراء`,rev_btn:'اترك رأيك على Google',rev_sample:'آراء تجريبية',
+rev_h:'آراء الزبناء',rev_n:n=>`${n} آراء`,rev_btn:'اترك رأيك على Google',rev_sample:'آراء تجريبية',prev:'الصورة السابقة',next:'الصورة التالية',
 map_h:'موقعنا',addr_l:'العنوان',addr_tbd:'العنوان سيُحدَّد لاحقاً، الدار البيضاء',hours_l:'أوقات العمل',hours:'كل يوم، من 9 صباحاً إلى 8 مساءً',dir:'الاتجاهات في خرائط Google',map_t:'خريطة: وكالة CARSW6',
 cond_h:'شروط الكراء',cond_note:'الأسعار والشروط تقريبية وتؤكدها الوكالة.',city:'الدار البيضاء، المغرب',
 cond:[['السائق','العمر 23 سنة على الأقل ورخصة سياقة منذ سنتين. بالنسبة لطرازات AMG وRS3 وMacan وQ8 وRange Rover Sport: العمر 25 سنة ورخصة منذ 3 سنوات.'],['الوثائق','البطاقة الوطنية أو جواز السفر، ورخصة السياقة الأصلية.'],['الضمان','يُدفع عند الاستلام ويُرد عند الإرجاع إذا كانت السيارة في نفس الحالة. المبلغ مذكور على كل سيارة.'],['الإلغاء','مجاني حتى 48 ساعة قبل الاستلام. بعد ذلك، تواصل مع الوكالة.'],['المسافة والوقود','250 كلم في اليوم مشمولة. تُرجَع السيارة بنفس مستوى الوقود.'],['التأمين','مشمول، مع مبلغ تحمّل على عاتق الزبون في حالة حادث يتحمل مسؤوليته.'],['الكراء الطويل','خصم 10% ابتداءً من 7 أيام، و20% ابتداءً من 30 يوماً. الخصم محسوب في المجموع المعروض.']]}};
 const t=(k,...a)=>{const v=T[LG][k]??T.fr[k];return typeof v=='function'?v(...a):v},tr=(g,v)=>T[LG][g]?.[v]??String(v).toLowerCase(),nj=n=>t('days',n);
+
+// Photos supplémentaires par voiture (la photo principale reste « photo » dans seed).
+// Ajoutez les fichiers dans cars/ puis listez-les ici : ils défilent tout seuls sur la fiche.
+// Exemple : 111:['cars/audi-rs3-2.webp','cars/audi-rs3-interieur.webp'],
+const GALLERY={
+101:[], // Renault Clio 5
+102:[], // Volkswagen T-Roc
+103:[], // Cupra Formentor
+104:[], // Hyundai Tucson
+105:[], // Volkswagen Golf 8.5
+106:[], // Audi A3 S line
+107:[], // Mercedes Classe A
+108:[], // Mercedes Classe C
+109:[], // Mercedes CLA 35 AMG
+110:[], // Mercedes CLA 45 S AMG
+111:[], // Audi RS3
+112:[], // Range Rover Evoque
+113:[], // Porsche Macan
+114:[], // Volkswagen Touareg Extreme
+115:[], // Audi Q8 S line
+116:[], // Range Rover Sport
+};
+// Défilement automatique des galeries (toutes les 4 s, à l'écran seulement, pause au survol ou après un glissement).
+const go=(s,j)=>{const n=s.children.length;j=(j+n)%n;s.dataset.i=j;s.style.transform=`translateX(${-j*100}%)`;s.parentNode.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k==j))};
+let galT;const gals=()=>{clearInterval(galT);const G=[...document.querySelectorAll('#cars [data-gal] .slides')];if(!G.length)return;
+G.forEach(s=>{let x0=null;s.onpointerdown=e=>{x0=e.clientX;s.dataset.hold=Date.now()};s.onpointerup=s.onpointercancel=e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40)go(s,(+s.dataset.i||0)+(dx<0?1:-1))}});
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+galT=setInterval(()=>G.forEach(s=>{if(!s.isConnected||s.parentNode.matches(':hover')||Date.now()-(+s.dataset.hold||0)<8000)return;const r=s.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;go(s,(+s.dataset.i||0)+1)}),4000)};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b)return;const s=b.parentNode.querySelector('.slides');s.dataset.hold=Date.now();go(s,(+s.dataset.i||0)+ +b.dataset.step)});
 
 // Avis : exemples pour la démo. Remplacez-les par de vrais avis (texte gardé dans sa langue d'origine).
 const REVIEWS=[
@@ -311,12 +348,12 @@ function chips(){const C=[...new Set(S.cars.filter(c=>c.on).map(c=>c.type))];$('
 function card(c,a,b){const n=days(a,b),x=clash(c.id,a,b);
 if(x){const f=fd(free(c.id,a,Math.max(n,+c.min||1)));return`<article class="car off">${pic(c,`<span class="tag non">${t('tag_booked')}</span>`)}<h3>${esc(c.name)}</h3><p class="mut sm">${spec(c)}</p><div class="row">${rate(c)}</div><p class="st non">${t('free_from',f)}</p><button data-book="${c.id}">${t('book_from',f)}</button></article>`}
 const k=none(c.price)?null:cost(c,a,b);
-return`<article class="car">${pic(c,`<span class="tag yes">${t('tag_free')}</span>`)}<h3>${esc(c.name)}</h3><p class="mut sm">${spec(c)}</p><div class="row">${rate(c)}${k?`<span class="sm">${t('for_days',dh(k.tot),nj(n))}</span>`:''}</div><p class="sm mut">${t('deposit')} ${ask(c.dep)}${c.min>1?`, ${t('min_days',c.min)}`:''}</p><button class="go" data-book="${c.id}">${t('book')}</button></article>`}
+return`<article class="car">${pic(c,`<span class="tag yes">${t('tag_free')}</span>`)}<h3>${esc(c.name)}</h3><p class="mut sm">${spec(c)}</p><div class="row">${rate(c)}${k?`<span class="sm">${t('for_days',dh(k.tot),nj(n))}</span>`:''}</div><p class="sm mut">${t('deposit')} ${ask(c.dep)}${c.min>1?`${LG=='ar'?'، ':', '}${t('min_days',c.min)}`:''}</p><button class="go" data-book="${c.id}">${t('book')}</button></article>`}
 function client(){chips();if(dates())return;const a=$('from').value,b=$('to').value;
 $('sum').textContent=t('sum',fd(a),fd(b),nj(days(a,b)));
 const L=S.cars.filter(c=>c.on&&(!cat||c.type==cat)).sort((x,y)=>(x.price??1e9)-(y.price??1e9)),Y=L.filter(c=>!clash(c.id,a,b)),N=L.filter(c=>clash(c.id,a,b));
 $('cars').innerHTML=(Y.length?`<h3 class="grp yes">${t('free_n',Y.length,fd(a),fd(b))}</h3><div class="cars">${Y.map(c=>card(c,a,b)).join('')}</div>`:`<p class="grp non">${t('none_free')}</p>`)
-+(N.length?`<h3 class="grp non">${t('booked_n',N.length)}</h3><div class="cars">${N.map(c=>card(c,a,b)).join('')}</div>`:'')}
++(N.length?`<h3 class="grp non">${t('booked_n',N.length)}</h3><div class="cars">${N.map(c=>card(c,a,b)).join('')}</div>`:'');gals()}
 
 // ---------- Réservation : dates, nom, téléphone ----------
 // Avec CFG.sheet : la demande part dans Google Sheets, WhatsApp devient optionnel.
@@ -349,7 +386,7 @@ S.books.unshift(k);save();all();window.open(url,'_blank','noopener');done(t('don
 $('dlg').showModal()}
 
 // ---------- Disponibilités partagées : lit les réservations « Confirmée » de la feuille Google ----------
-const sync=async()=>{if(!CFG.sheet)return;try{const r=await fetch(CFG.sheet+'?busy=1'),j=await r.json();if(Array.isArray(j.busy)){R=j.busy.filter(x=>x.car&&/^\d{4}-\d\d-\d\d$/.test(x.from)&&/^\d{4}-\d\d-\d\d$/.test(x.to)).map((x,i)=>({id:'g'+i,car:+x.car,from:x.from,to:x.to,st:'Confirmée'}));client()}}catch{}};
+const sync=async()=>{if(!CFG.sheet)return;try{const r=await fetch(CFG.sheet+'?busy=1'),j=await r.json();if(Array.isArray(j.busy)){const R0=JSON.stringify(R);R=j.busy.filter(x=>x.car&&/^\d{4}-\d\d-\d\d$/.test(x.from)&&/^\d{4}-\d\d-\d\d$/.test(x.to)).map((x,i)=>({id:'g'+i,car:+x.car,from:x.from,to:x.to,st:'Confirmée'}));if(JSON.stringify(R)!=R0)client()}}catch{}};
 let L0lang;try{L0lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')}catch{}
 L0lang=T[L0lang]?L0lang:'fr';
 
